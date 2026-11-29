@@ -10,6 +10,86 @@
     addEventListener('scroll', pruefe, { passive: true });
   }
 
+  // ---------- Einwilligung & Google Analytics ----------
+  // Google Analytics wird erst geladen, nachdem der Besucher zugestimmt hat.
+  // Die Entscheidung gilt 12 Monate und lässt sich über "Cookie-Einstellungen" in der Fußzeile ändern.
+  const GA_ID = 'G-GFQMG6FRER';
+  const EW_KEY = 'einwilligung-analyse';
+  const EW_DAUER = 365 * 24 * 60 * 60 * 1000;
+  const leseEinwilligung = () => {
+    try {
+      const e = JSON.parse(localStorage.getItem(EW_KEY) || 'null');
+      if (e && (e.wert === 'ja' || e.wert === 'nein') && Date.now() - e.zeit < EW_DAUER) return e.wert;
+    } catch (e) {}
+    return null;
+  };
+  const speichereEinwilligung = (wert) => {
+    try { localStorage.setItem(EW_KEY, JSON.stringify({ wert, zeit: Date.now() })); } catch (e) {}
+  };
+  let gaGeladen = false;
+  const ladeAnalytics = () => {
+    window['ga-disable-' + GA_ID] = false;
+    if (gaGeladen) return;
+    gaGeladen = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA_ID, { anonymize_ip: true });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+  };
+  const entferneAnalytics = () => {
+    window['ga-disable-' + GA_ID] = true;
+    const domain = location.hostname.replace(/^www\./, '');
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => n === '_ga' || n.startsWith('_ga_')).forEach((n) => {
+      [location.hostname, '.' + domain, ''].forEach((d) => {
+        document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  };
+  const nachEinwilligung = [];
+  let ewBox;
+  const zeigeEinwilligung = () => {
+    if (ewBox) return;
+    ewBox = document.createElement('aside');
+    ewBox.className = 'einwilligung';
+    ewBox.setAttribute('aria-labelledby', 'einwilligung-titel');
+    ewBox.innerHTML =
+      '<p class="einwilligung-titel" id="einwilligung-titel">Darf diese Website Statistiken erfassen?</p>' +
+      '<p class="einwilligung-text">Mit Ihrer Einwilligung nutzen wir Google Analytics, um zu verstehen, wie unsere Website genutzt wird. Dabei werden Cookies gesetzt und Daten an Google (auch in die USA) übermittelt. Sie können Ihre Entscheidung jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>' +
+      '<div class="einwilligung-aktionen"><button type="button" class="btn" data-wahl="ja">Akzeptieren</button><button type="button" class="btn" data-wahl="nein">Ablehnen</button></div>';
+    ewBox.querySelectorAll('[data-wahl]').forEach((b) => b.addEventListener('click', () => {
+      const wert = b.dataset.wahl;
+      speichereEinwilligung(wert);
+      if (wert === 'ja') ladeAnalytics(); else entferneAnalytics();
+      ewBox.classList.remove('sichtbar');
+      const alt = ewBox; ewBox = null;
+      setTimeout(() => alt.remove(), 400);
+      while (nachEinwilligung.length) nachEinwilligung.shift()();
+    }));
+    document.body.appendChild(ewBox);
+    requestAnimationFrame(() => requestAnimationFrame(() => ewBox && ewBox.classList.add('sichtbar')));
+  };
+  if (leseEinwilligung() === 'ja') ladeAnalytics();
+  else if (leseEinwilligung() === null) zeigeEinwilligung();
+  // Link "Cookie-Einstellungen" in jeder Fußzeile und überall, wo data-cookie-einstellungen steht
+  document.querySelectorAll('.footer-links').forEach((l) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'footer-knopf';
+    b.setAttribute('data-cookie-einstellungen', '');
+    b.textContent = 'Cookie-Einstellungen';
+    const social = l.querySelector('.social-link');
+    l.insertBefore(b, social);
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-cookie-einstellungen]')) return;
+    e.preventDefault();
+    zeigeEinwilligung();
+  });
+
   // ---------- Hinweis-Banner: Besichtigungstermin ----------
   // Texte hier anpassen. Nach "bis" wird der Banner automatisch nicht mehr gezeigt.
   const HINWEIS = {
@@ -48,8 +128,12 @@
     if (window.HTMLDialogElement && window.fetch) {
       anmeldeLink.addEventListener('click', (e) => { e.preventDefault(); oeffneAnmeldung(); });
     }
-    document.body.appendChild(box);
-    setTimeout(() => box.classList.add('sichtbar'), reduziert.matches ? 0 : 700);
+    const zeige = () => {
+      document.body.appendChild(box);
+      setTimeout(() => box.classList.add('sichtbar'), reduziert.matches ? 0 : 700);
+    };
+    // Erst zeigen, wenn die Einwilligungsfrage beantwortet ist, damit sich beide nicht überlagern
+    if (ewBox) nachEinwilligung.push(zeige); else zeige();
   })();
 
   // ---------- Anmelde-Pop-up: Formular wird über FormSubmit an HINWEIS.empfaenger gemailt ----------

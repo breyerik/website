@@ -896,3 +896,18 @@ body.menue-offen .hinweis{display:none}
 .anmeldung .btn{margin-top:4px}
 .anmeldung-danke{outline:none}
 @media (max-width:560px){.anmeldung{padding:26px 20px 22px}.anmeldung-titel{font-size:21px}.anmeldung form .btn{width:100%}}
+
+/* ---------- Einwilligung (Google Analytics) ---------- */
+.einwilligung{position:fixed;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);z-index:95;width:min(460px,calc(100vw - 32px));padding:24px 26px 22px;background:#fff;border:1px solid var(--linie);border-top:3px solid var(--braun);border-radius:var(--radius);box-shadow:0 24px 60px -28px rgba(30,20,10,.45);opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .4s var(--ease),transform .4s var(--ease),visibility 0s linear .4s}
+.einwilligung.sichtbar{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.einwilligung-titel{margin:0 0 8px;font-size:19px;line-height:1.3;font-weight:400;color:var(--text)}
+.einwilligung-text{margin:0 0 18px;font-size:var(--fs-s);line-height:1.55;color:var(--gray-600)}
+.einwilligung-text a{color:var(--braun);text-decoration:underline;text-underline-offset:2px}
+.einwilligung-aktionen{display:flex;flex-wrap:wrap;gap:12px}
+.einwilligung-aktionen .btn{flex:1 1 140px;min-height:44px;padding:12px 20px}
+@media (max-width:560px){.einwilligung{left:16px;right:16px;bottom:16px;width:auto;padding:20px 20px 18px}}
+@media (prefers-reduced-motion:reduce){.einwilligung{transition:none}}
+@media print{.einwilligung{display:none!important}}
+.footer-knopf{padding-block:8px;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.footer-knopf:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:560px){body:has(.einwilligung.sichtbar) .hinweis{display:none}}
