@@ -106,7 +106,8 @@
     const leiste = document.createElement('aside');
     leiste.className = 'info-leiste';
     leiste.setAttribute('aria-label', 'Hinweis: offene Besichtigung');
-    const hier = location.pathname.endsWith(INFO.link);
+    const ohneEndung = (x) => x.replace(/\/+$/, '').replace(/\.html$/, '');
+    const hier = ohneEndung(location.pathname).endsWith(ohneEndung(INFO.link));
     leiste.innerHTML = '<div class="info-leiste-innen"><p><strong></strong> <span></span>' +
       (hier ? '' : ' <a class="info-leiste-link"></a>') + '</p>' +
       '<button type="button" class="info-leiste-zu" aria-label="Hinweis schließen">×</button></div>';
