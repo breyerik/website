@@ -410,8 +410,16 @@
         p.querySelectorAll('.ww-g-plan').forEach((pl) => { pl.hidden = pl.dataset.k !== k.dataset.k; });
       }));
     });
-    knoepfe.forEach((k) => k.addEventListener('click', () => zeige(Number(k.dataset.i))));
-    root.querySelectorAll('.ww-zone').forEach((z) => z.addEventListener('click', () => zeige(Number(z.dataset.i))));
+    // Schmale Bildschirme: Grundriss steht unter dem Haus, deshalb nach der Wahl dorthin fahren
+    const schmal = matchMedia('(max-width: 900px)');
+    const waehle = (i) => {
+      zeige(i);
+      if (!schmal.matches) return;
+      const ziel = root.querySelector('.ww-buehne');
+      if (ziel) setTimeout(() => ziel.scrollIntoView({ behavior: reduziert.matches ? 'auto' : 'smooth', block: 'start' }), reduziert.matches ? 0 : 450);
+    };
+    knoepfe.forEach((k) => k.addEventListener('click', () => waehle(Number(k.dataset.i))));
+    root.querySelectorAll('.ww-zone').forEach((z) => z.addEventListener('click', () => waehle(Number(z.dataset.i))));
   });
 
   // ---------- Galerie-Karussell (Außen / Innen) ----------
