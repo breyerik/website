@@ -497,7 +497,7 @@
     update();
   });
 
-  // ---------- Anfrageformular ----------
+  // ---------- Anfrageformular: wird über FormSubmit an info@breyer-wohnbau.de gemailt ----------
   document.querySelectorAll('form.anfrage').forEach((form) => {
     const status = form.querySelector('.anfrage-status');
     const knopf = form.querySelector('button[type="submit"]');
@@ -508,8 +508,17 @@
       status.className = 'anfrage-status';
       status.textContent = 'Ihre Anfrage wird gesendet …';
       try {
-        const antwort = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-        if (!antwort.ok || !(await antwort.json()).ok) throw new Error('nicht gesendet');
+        const daten = Object.fromEntries(new FormData(form));
+        if (daten._honey) throw new Error('automatisch ausgefüllt');
+        delete daten._honey;
+        const antwort = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(daten),
+          signal: AbortSignal.timeout(20000)
+        });
+        const ergebnis = await antwort.json().catch(() => ({}));
+        if (!antwort.ok || String(ergebnis.success) !== 'true') throw new Error(ergebnis.message || antwort.status);
         const danke = document.createElement('div');
         danke.className = 'anfrage'; danke.id = 'anfrage'; danke.tabIndex = -1;
         danke.innerHTML = '<p class="sec-label">Anfrage gesendet</p><p class="anfrage-danke">Vielen Dank für Ihre Anfrage. Wir melden uns so bald wie möglich bei Ihnen.</p>';
