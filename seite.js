@@ -506,7 +506,7 @@
       if (knopf.disabled) return;
       knopf.disabled = true;
       status.className = 'anfrage-status';
-      status.textContent = 'Ihre Anfrage wird gesendet …';
+      status.textContent = 'Ihre Anfrage wird gesendet. Das kann einen Moment dauern …';
       try {
         const daten = Object.fromEntries(new FormData(form));
         if (daten._honey) throw new Error('automatisch ausgefüllt');
@@ -515,7 +515,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(daten),
-          signal: AbortSignal.timeout(20000)
+          signal: AbortSignal.timeout(45000)
         });
         const ergebnis = await antwort.json().catch(() => ({}));
         if (!antwort.ok || String(ergebnis.success) !== 'true') throw new Error(ergebnis.message || antwort.status);
