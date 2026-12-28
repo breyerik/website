@@ -893,3 +893,32 @@ body.menue-offen .info-leiste{display:none}
 .footer-knopf{padding-block:8px;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
 .footer-knopf:hover{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:560px){body:has(.einwilligung.sichtbar) .hinweis{display:none}}
+
+/* ---------- Anfrageformular und Kontaktleiste (Handy) ---------- */
+.anfrage{display:grid;gap:var(--s2);margin-top:var(--s2);padding-top:var(--s4);border-top:1px solid rgba(26,23,20,.12)}
+.anfrage .sec-label{margin-bottom:0}
+.anfrage-falle{position:absolute;left:-9999px}
+.anfrage-feld{display:grid;gap:6px}
+.anfrage-feld>span{font-size:var(--fs-s);color:var(--text)}
+.anfrage-feld em{font-style:normal;color:var(--gray-600)}
+.anfrage input,.anfrage textarea{width:100%;min-height:48px;padding:11px 14px;background:#fff;border:1px solid #8C847C;border-radius:var(--radius);font:inherit;font-size:16px;line-height:1.5;color:var(--text)}
+.anfrage textarea{resize:vertical}
+.anfrage input:focus-visible,.anfrage textarea:focus-visible{outline:2px solid var(--braun);outline-offset:1px;border-color:var(--braun)}
+.anfrage-text{margin:0;padding:12px 14px;border-left:2px solid var(--braun-mid);background:rgba(255,255,255,.55);font-size:var(--fs-s);line-height:1.6}
+.anfrage .btn{width:100%}
+.anfrage .btn:disabled{opacity:.6;cursor:default}
+.anfrage-status{margin:0;font-size:var(--fs-s);line-height:1.6}
+.anfrage-status:empty{display:none}
+.anfrage-status.fehler{color:#9B2C1F}
+.anfrage-info{margin:0;font-size:13px;line-height:1.55;color:var(--gray-600)}
+.anfrage-info a{color:var(--braun);text-decoration:underline;text-underline-offset:2px}
+.anfrage-danke{font-size:var(--fs-m);line-height:1.6}
+.kontakt-leiste{display:none}
+@media (max-width:900px){
+  .kontakt-leiste{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:12px;padding:10px var(--rand) calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--linie);transition:transform .3s var(--ease),visibility .3s}
+  .kontakt-leiste .btn{flex:1 1 0;min-height:48px;padding:12px 10px}
+  .kontakt-leiste .btn:last-child{flex-grow:1.5}
+  .kontakt-leiste.weg,body.menue-offen .kontakt-leiste,body:has(.einwilligung.sichtbar) .kontakt-leiste{transform:translateY(100%);visibility:hidden}
+}
+@media (prefers-reduced-motion:reduce){.kontakt-leiste{transition:none}}
+@media print{.kontakt-leiste,.anfrage{display:none!important}}

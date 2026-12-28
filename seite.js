@@ -496,4 +496,38 @@
     if ('IntersectionObserver' in window) new IntersectionObserver((e) => { sichtbar = e[0].isIntersecting; if (sichtbar) starte(); }, { threshold: 0.4 }).observe(root.querySelector('.gk-buehne'));
     update();
   });
+
+  // ---------- Anfrageformular ----------
+  document.querySelectorAll('form.anfrage').forEach((form) => {
+    const status = form.querySelector('.anfrage-status');
+    const knopf = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (knopf.disabled) return;
+      knopf.disabled = true;
+      status.className = 'anfrage-status';
+      status.textContent = 'Ihre Anfrage wird gesendet …';
+      try {
+        const antwort = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!antwort.ok || !(await antwort.json()).ok) throw new Error('nicht gesendet');
+        const danke = document.createElement('div');
+        danke.className = 'anfrage'; danke.id = 'anfrage'; danke.tabIndex = -1;
+        danke.innerHTML = '<p class="sec-label">Anfrage gesendet</p><p class="anfrage-danke">Vielen Dank für Ihre Anfrage. Wir melden uns so bald wie möglich bei Ihnen.</p>';
+        form.replaceWith(danke);
+        danke.focus({ preventScroll: true });
+        danke.scrollIntoView({ block: 'center' });
+      } catch (fehler) {
+        knopf.disabled = false;
+        status.classList.add('fehler');
+        status.textContent = 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an info@breyer-wohnbau.de.';
+      }
+    });
+  });
+
+  // ---------- Kontaktleiste (Handy): ab dem Kontaktbereich ausblenden ----------
+  const kontaktLeiste = document.querySelector('.kontakt-leiste');
+  const kontaktBereich = document.getElementById('kontakt');
+  if (kontaktLeiste && kontaktBereich && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => kontaktLeiste.classList.toggle('weg', e.isIntersecting || e.boundingClientRect.top < 0)).observe(kontaktBereich);
+  }
 })();
