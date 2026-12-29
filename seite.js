@@ -26,15 +26,27 @@
   const speichereEinwilligung = (wert) => {
     try { localStorage.setItem(EW_KEY, JSON.stringify({ wert, zeit: Date.now() })); } catch (e) {}
   };
+  // Nach einem Widerruf auch Meldungen verwerfen, die Google Analytics schon vorgemerkt hatte
+  const sperreNachWiderruf = () => {
+    const gesperrt = (ziel) => window['ga-disable-' + GA_ID] === true &&
+      /^https:\/\/([^/]+\.)?(google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net)\//.test(String((ziel && ziel.url) || ziel));
+    const holen = window.fetch;
+    if (holen) window.fetch = function (ziel) { return gesperrt(ziel) ? Promise.resolve(new Response(null, { status: 204 })) : holen.apply(window, arguments); };
+    const senden = navigator.sendBeacon;
+    if (senden) navigator.sendBeacon = function (ziel) { return gesperrt(ziel) ? true : senden.apply(navigator, arguments); };
+  };
   let gaGeladen = false;
   const ladeAnalytics = () => {
     window['ga-disable-' + GA_ID] = false;
     if (gaGeladen) return;
     gaGeladen = true;
+    sperreNachWiderruf();
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
+    // Werbe-Cookies, Google-Signale und personalisierte Werbung sind immer aus
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     gtag('js', new Date());
-    gtag('config', GA_ID, { anonymize_ip: true });
+    gtag('config', GA_ID, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -74,6 +86,10 @@
   };
   if (leseEinwilligung() === 'ja') ladeAnalytics();
   else if (leseEinwilligung() === null) zeigeEinwilligung();
+  // Widerruf in einem anderen Tab oder vor dem Zurückblättern auch hier sofort anwenden
+  const pruefeWiderruf = () => { if (gaGeladen && leseEinwilligung() !== 'ja') entferneAnalytics(); };
+  addEventListener('storage', (e) => { if (e.key === EW_KEY || e.key === null) pruefeWiderruf(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) pruefeWiderruf(); });
   // Link "Cookie-Einstellungen" in jeder Fußzeile und überall, wo data-cookie-einstellungen steht
   document.querySelectorAll('.footer-links').forEach((l) => {
     const b = document.createElement('button');
